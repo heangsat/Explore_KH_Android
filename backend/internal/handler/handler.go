@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/explorekh/backend/internal/config"
 	"github.com/explorekh/backend/internal/repository"
 	"github.com/gin-gonic/gin"
 	"github.com/jmoiron/sqlx"
@@ -14,15 +15,19 @@ type Handler struct {
 	DB          *sqlx.DB
 	Provinces   *repository.ProvinceRepository
 	Attractions *repository.AttractionRepository
+	Auth        *repository.AuthRepository
+	Config      config.Config
 	Location    *time.Location
 }
 
-func New(db *sqlx.DB, provinces *repository.ProvinceRepository, attractions *repository.AttractionRepository, location *time.Location) *Handler {
+func New(db *sqlx.DB, provinces *repository.ProvinceRepository, attractions *repository.AttractionRepository, authRepo *repository.AuthRepository, cfg config.Config) *Handler {
 	return &Handler{
 		DB:          db,
 		Provinces:   provinces,
 		Attractions: attractions,
-		Location:    location,
+		Auth:        authRepo,
+		Config:      cfg,
+		Location:    cfg.Location,
 	}
 }
 

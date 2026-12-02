@@ -26,6 +26,12 @@ func New(h *handler.Handler, cfg config.Config) *gin.Engine {
 		v1.GET("/attractions", h.ListAttractions)
 		v1.GET("/attractions/:id", h.GetAttraction)
 		v1.GET("/categories", h.ListCategories)
+
+		v1.POST("/auth/register", h.Register)
+		v1.POST("/auth/login", h.Login)
+		v1.POST("/auth/refresh", h.Refresh)
+		v1.POST("/auth/logout", h.Logout)
+		v1.GET("/me", middleware.RequireAuth(cfg), h.Me)
 	}
 
 	r.NoRoute(func(c *gin.Context) {

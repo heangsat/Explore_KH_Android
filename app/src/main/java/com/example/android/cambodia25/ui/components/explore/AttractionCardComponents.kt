@@ -72,7 +72,6 @@ fun AttractionListItemComponent(
     onClick: (Attraction) -> Unit
 ) {
     Card(
-        onClick = { onClick(item) },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)

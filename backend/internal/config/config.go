@@ -20,6 +20,10 @@ type Config struct {
 	RunMigrations      bool
 	CORSAllowedOrigins string
 	SeedFile           string
+	JWTSecret          string
+	JWTIssuer          string
+	AccessTTL          time.Duration
+	RefreshTTL         time.Duration
 	Database           DatabaseConfig
 }
 
@@ -53,6 +57,10 @@ func Load() (Config, error) {
 		RunMigrations:      envBool("RUN_MIGRATIONS", true),
 		CORSAllowedOrigins: env("CORS_ALLOWED_ORIGINS", "*"),
 		SeedFile:           env("SEED_FILE", "seeds/destinations.json"),
+		JWTSecret:          env("JWT_SECRET", "change-this-development-secret"),
+		JWTIssuer:          env("JWT_ISSUER", "explore-kh"),
+		AccessTTL:          envDuration("JWT_ACCESS_TTL", 15*time.Minute),
+		RefreshTTL:         envDuration("JWT_REFRESH_TTL", 30*24*time.Hour),
 		Database: DatabaseConfig{
 			Host:            env("DB_HOST", "127.0.0.1"),
 			Port:            envInt("DB_PORT", 3306),

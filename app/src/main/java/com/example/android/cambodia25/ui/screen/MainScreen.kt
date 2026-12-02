@@ -17,9 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.example.android.cambodia25.data.Catalog
-import com.example.android.cambodia25.data.ExploreCatalog
-import com.example.android.cambodia25.model.Attraction
-import com.example.android.cambodia25.model.Province
+import com.example.android.cambodia25.data.CatalogRepository
 import com.example.android.cambodia25.ui.components.explore.ExploreBottomBarComponent
 import com.example.android.cambodia25.ui.components.explore.ExploreGold
 import kotlinx.coroutines.Dispatchers
@@ -28,17 +26,14 @@ import kotlinx.coroutines.withContext
 val DarkNavy = Color(0xFF1D3557)
 
 @Composable
-fun MainScreen() {
+fun MainScreen(onLogout: () -> Unit) {
     val context = LocalContext.current
-
     var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedProvince by remember { mutableStateOf<Province?>(null) }
-    var selectedAttraction by remember { mutableStateOf<Attraction?>(null) }
     var savedIds by remember { mutableStateOf(setOf<String>()) }
 
     val catalog by produceState<Catalog?>(initialValue = null) {
         value = withContext(Dispatchers.IO) {
-            ExploreCatalog.load(context.applicationContext)
+            CatalogRepository.load(context.applicationContext)
         }
     }
 
@@ -55,39 +50,17 @@ fun MainScreen() {
         return
     }
 
-    val province = selectedProvince
-    val attraction = selectedAttraction
-
-    when {
-        attraction != null -> AttractionDetailScreen(
-            item = attraction,
-            province = data.findProvince(attraction.provinceId),
-            saved = attraction.id in savedIds,
-            onBack = { selectedAttraction = null },
-            onSave = { id ->
-                savedIds = if (id in savedIds) savedIds - id else savedIds + id
-            }
-        )
-
-        province != null -> ProvinceScreen(
-            catalog = data,
-            province = province,
-            onAttraction = { selectedAttraction = it },
-            onBack = { selectedProvince = null }
-        )
-
-        else -> Scaffold(
-            containerColor = DarkNavy,
-            bottomBar = {
-                ExploreBottomBarComponent(selectedTab) { selectedTab = it }
-            }
-        ) { padding ->
-            when (selectedTab) {
-                0 -> HomeScreen(data, padding) { selectedProvince = it }
-                1 -> DiscoverScreen(data, padding) { selectedAttraction = it }
-                2 -> SavedScreen(data, padding, savedIds) { selectedAttraction = it }
-                else -> ProfileScreen(padding, savedIds.size)
-            }
+    Scaffold(
+        containerColor = DarkNavy,
+        bottomBar = {
+            ExploreBottomBarComponent(selectedTab) { selectedTab = it }
+        }
+    ) { padding ->
+        when (selectedTab) {
+            0 -> HomeScreen(data, padding)
+            1 -> DiscoverScreen(data, padding, onAttraction = {})
+            2 -> SavedScreen(data, padding, savedIds, onAttraction = {})
+            else -> ProfileScreen(padding, savedIds.size, onLogout = onLogout)
         }
     }
 }

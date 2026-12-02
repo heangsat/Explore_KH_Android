@@ -67,8 +67,7 @@ import com.example.android.cambodia25.ui.components.explore.SurfaceNavy
 @Composable
 fun HomeScreen(
     catalog: Catalog,
-    padding: PaddingValues,
-    onProvince: (Province) -> Unit
+    padding: PaddingValues
 ) {
     var query by remember { mutableStateOf("") }
     val provinces = catalog.provinces.filter {
@@ -84,7 +83,7 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {
-        TopBarComponent()
+        TopBarComponent(showNotification = true)
         SearchBarComponent(
             value = query,
             onValueChange = { query = it },
@@ -96,7 +95,7 @@ fun HomeScreen(
         Spacer(Modifier.height(14.dp))
 
         SectionTitleComponent("Explore provinces", "Swipe all")
-        ProvinceCarouselComponent(provinces, onProvince)
+        ProvinceCarouselComponent(provinces, onProvinceClick = {})
 
         SectionTitleComponent("Trending discoveries", "See all")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -435,7 +434,11 @@ fun SavedScreen(
 }
 
 @Composable
-fun ProfileScreen(padding: PaddingValues, savedCount: Int) {
+fun ProfileScreen(
+    padding: PaddingValues,
+    savedCount: Int,
+    onLogout: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -531,6 +534,15 @@ fun ProfileScreen(padding: PaddingValues, savedCount: Int) {
                     Switch(checked = false, onCheckedChange = {})
                 }
             }
+        }
+
+        Button(
+            onClick = onLogout,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 20.dp)
+        ) {
+            Text("Logout")
         }
     }
 }

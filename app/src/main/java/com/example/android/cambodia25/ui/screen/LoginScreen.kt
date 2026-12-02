@@ -59,9 +59,11 @@ import com.example.android.cambodia25.R
 
 @Composable
 fun LoginScreen(
-    onSignInSuccess: () -> Unit,
+    onSignInSuccess: (String, String) -> Unit,
     onSignUpClick: () -> Unit = {},
-    onForgotPasswordClick: () -> Unit = {}
+    onForgotPasswordClick: () -> Unit = {},
+    errorMessage: String = "",
+    isLoading: Boolean = false
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -240,13 +242,21 @@ fun LoginScreen(
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 focusManager.clearFocus()
-                                onSignInSuccess()
+                                onSignInSuccess(email, password)
                             }
                         ),
                         shape = RoundedCornerShape(12.dp)
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
+
+                    if (errorMessage.isNotBlank()) {
+                        Text(
+                            text = errorMessage,
+                            color = Color(0xFFFF8A80),
+                            modifier = Modifier.padding(bottom = 12.dp)
+                        )
+                    }
 
                     Box(
                         modifier = Modifier
@@ -262,11 +272,11 @@ fun LoginScreen(
                                     )
                                 )
                             )
-                            .clickable { onSignInSuccess() },
+                            .clickable(enabled = !isLoading) { onSignInSuccess(email, password) },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Sign In",
+                            text = if (isLoading) "Signing in..." else "Sign In",
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp

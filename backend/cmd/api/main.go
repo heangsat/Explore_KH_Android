@@ -40,7 +40,8 @@ func main() {
 
 	provinceRepo := repository.NewProvinceRepository(db)
 	attractionRepo := repository.NewAttractionRepository(db)
-	h := handler.New(db, provinceRepo, attractionRepo, cfg.Location)
+	authRepo := repository.NewAuthRepository(db)
+	h := handler.New(db, provinceRepo, attractionRepo, authRepo, cfg)
 	engine := router.New(h, cfg)
 
 	server := &http.Server{
